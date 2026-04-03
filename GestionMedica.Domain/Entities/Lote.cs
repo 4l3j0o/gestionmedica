@@ -10,7 +10,6 @@ public class Lote
     public int StockActual { get; set; }
     public decimal PrecioCompra { get; set; }
 
-    // Propiedades de navegación
     public Medicamento Medicamento { get; set; } = null!;
     public ICollection<MovimientoInventario> MovimientosInventario { get; set; } = new List<MovimientoInventario>();
 }

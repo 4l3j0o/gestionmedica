@@ -10,7 +10,6 @@ public class AtencionMedica
     public required string Tratamiento { get; set; }
     public DateTime FechaHora { get; set; }
 
-    // Propiedades de navegación
     public Consulta Consulta { get; set; } = null!;
     public PersonalMedico PersonalMedico { get; set; } = null!;
     public ICollection<DiagnosticoAtencion> DiagnosticosAtencion { get; set; } = new List<DiagnosticoAtencion>();

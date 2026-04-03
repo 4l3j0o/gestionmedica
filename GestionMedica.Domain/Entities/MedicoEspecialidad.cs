@@ -6,7 +6,6 @@ public class MedicoEspecialidad
     public int EspecialidadId { get; set; }
     public int PersonalMedicoId { get; set; }
 
-    // Propiedades de navegación
     public Especialidad Especialidad { get; set; } = null!;
     public PersonalMedico PersonalMedico { get; set; } = null!;
 }

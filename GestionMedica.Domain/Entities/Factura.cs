@@ -13,7 +13,6 @@ public class Factura
     public required string NroFactura { get; set; }
     public required string Estado { get; set; }
 
-    // Propiedades de navegación
     public Consulta Consulta { get; set; } = null!;
     public Usuario Usuario { get; set; } = null!;
     public MetodoPago MetodoPago { get; set; } = null!;
