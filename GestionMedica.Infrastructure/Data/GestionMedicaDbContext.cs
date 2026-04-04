@@ -1,8 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection.Emit;
 using System.Text;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
+using GestionMedica.Domain.Entities;
 
 namespace GestionMedica.Infrastructure.Data
 {
