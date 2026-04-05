@@ -47,6 +47,12 @@ namespace GestionMedica.Aplication.Services
             var entity = await _repo.ObtenerPorIdAsync(id);
             if (entity != null)
             {
+                // BLOQUEAR EDICIÓN DIRECTA - Solo permite a través de fe de errata
+                if (!entity.EsFeDeErrata)
+                {
+                    throw new InvalidOperationException("No se puede editar directamente una atención médica. Use el proceso de fe de errata.");
+                }
+
                 if (dto.ConsultaId <= 0) throw new Exception("ConsultaId inválido.");
                 if (dto.PersonalMedicoId <= 0) throw new Exception("PersonalMedicoId inválido.");
 

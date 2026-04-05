@@ -3,18 +3,29 @@ using System.Threading.Tasks;
 using GestionMedica.Aplication.DTOs;
 using GestionMedica.Aplication.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using GestionMedica.Domain.Interfaces;
+using GestionMedica.Domain.Entities;
 
 namespace GestionMedica.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class AtencionMedicaController : ControllerBase
     {
         private readonly AtencionMedicaService _service;
+        private readonly IAtencionMedicaRepository _atencionRepository;
+        private readonly IConsultaRepository _consultaRepository;
 
-        public AtencionMedicaController(AtencionMedicaService service)
+        public AtencionMedicaController(
+            AtencionMedicaService service,
+            IAtencionMedicaRepository atencionRepository,
+            IConsultaRepository consultaRepository)
         {
             _service = service;
+            _atencionRepository = atencionRepository;
+            _consultaRepository = consultaRepository;
         }
 
         [HttpGet]
@@ -49,13 +60,47 @@ namespace GestionMedica.Api.Controllers
             }
         }
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Actualizar(int id, AtencionMedicaDTO dto)
+        // PUT eliminado/bloqueado - no se permite edición directa
+        // [HttpPut("{id}")]
+        // public async Task<IActionResult> Actualizar(int id, AtencionMedicaDTO dto)
+
+        [HttpPost("{id}/fe-de-errata")]
+        [Authorize(Roles = "Medico,Director")]
+        public async Task<IActionResult> CrearFeDeErrata(int id, [FromBody] FeDeErrataRequest request)
         {
             try
             {
-                await _service.Actualizar(id, dto);
-                return NoContent();
+                // Obtener atención original
+                var atencionOriginal = await _atencionRepository.ObtenerPorIdAsync(id);
+                if (atencionOriginal == null)
+                {
+                    return NotFound("Atención médica no encontrada");
+                }
+
+                // Crear nueva atención como fe de errata
+                var nuevaAtencion = new AtencionMedica
+                {
+                    ConsultaId = atencionOriginal.ConsultaId,
+                    PersonalMedicoId = atencionOriginal.PersonalMedicoId,
+                    MotivoConsulta = request.MotivoConsulta,
+                    Sintomas = request.Sintomas,
+                    Tratamiento = request.Tratamiento,
+                    FechaHora = DateTime.Now,
+                    EsFeDeErrata = true,
+                    AtencionOriginalId = atencionOriginal.Id
+                };
+
+                await _atencionRepository.CrearAsync(nuevaAtencion);
+
+                // Actualizar consulta para que apunte a la nueva atención
+                var consulta = await _consultaRepository.ObtenerPorIdAsync(atencionOriginal.ConsultaId);
+                if (consulta != null)
+                {
+                    // TODO: Implementar lógica para actualizar la referencia
+                    // Por ahora, solo creamos la fe de errata
+                }
+
+                return Ok("Fe de errata creada exitosamente");
             }
             catch (Exception ex)
             {
@@ -76,5 +121,12 @@ namespace GestionMedica.Api.Controllers
                 return BadRequest(ex.Message);
             }
         }
+    }
+
+    public class FeDeErrataRequest
+    {
+        public string MotivoConsulta { get; set; } = string.Empty;
+        public string Sintomas { get; set; } = string.Empty;
+        public string Tratamiento { get; set; } = string.Empty;
     }
 }

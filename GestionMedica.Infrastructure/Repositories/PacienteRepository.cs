@@ -4,6 +4,7 @@ using GestionMedica.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Linq;
 
 namespace GestionMedica.Infrastructure.Repositories
 {
@@ -46,6 +47,48 @@ namespace GestionMedica.Infrastructure.Repositories
                 _context.Pacientes.Remove(entity);
                 await _context.SaveChangesAsync();
             }
+        }
+
+        public async Task<int> ContarInasistenciasConsecutivasAsync(int pacienteId)
+        {
+            // Obtener las últimas consultas del paciente ordenadas por fecha
+            var consultasRecientes = await _context.Consultas
+                .Where(c => c.PacienteId == pacienteId)
+                .OrderByDescending(c => c.FechaHora)
+                .Take(10) // Últimas 10 consultas
+                .ToListAsync();
+
+            int consecutivas = 0;
+            foreach (var consulta in consultasRecientes)
+            {
+                if (consulta.Estado == "Ausente")
+                {
+                    consecutivas++;
+                }
+                else if (consulta.Estado == "Atendido")
+                {
+                    break; // Romper la secuencia
+                }
+            }
+
+            return consecutivas;
+        }
+
+        public async Task MarcarAlertaInasistenciaAsync(int pacienteId)
+        {
+            // Por ahora, simplemente creamos una notificación
+            // En una implementación real, podríamos tener un campo de alerta en Paciente
+            var notificacion = new Notificacion
+            {
+                Tipo = TipoNotificacion.AlertaInasistencia,
+                Mensaje = "Paciente con múltiples inasistencias consecutivas",
+                Leida = false,
+                FechaCreacion = DateTime.Now,
+                PacienteId = pacienteId
+            };
+
+            _context.Notificaciones.Add(notificacion);
+            await _context.SaveChangesAsync();
         }
     }
 }

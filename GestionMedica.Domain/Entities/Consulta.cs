@@ -40,6 +40,8 @@ public class Consulta
     [Column(TypeName = "jsonb")] // Assuming PostgreSQL as per previous logs
     public string? Imagenes { get; set; } // JSON array of strings
 
+    public string? FeDeErrata { get; set; }
+
     [ForeignKey(nameof(PacienteId))]
     public Paciente? Paciente { get; set; }
 

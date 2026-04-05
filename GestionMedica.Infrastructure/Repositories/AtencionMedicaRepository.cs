@@ -47,5 +47,11 @@ namespace GestionMedica.Infrastructure.Repositories
                 await _context.SaveChangesAsync();
             }
         }
+
+        public async Task<AtencionMedica?> ObtenerPorConsultaIdAsync(int consultaId)
+        {
+            return await _context.AtencionesMedicas
+                .FirstOrDefaultAsync(am => am.ConsultaId == consultaId);
+        }
     }
 }

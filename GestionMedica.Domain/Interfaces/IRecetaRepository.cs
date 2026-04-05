@@ -11,5 +11,7 @@ namespace GestionMedica.Domain.Interfaces
         Task CrearAsync(Receta entity);
         Task ActualizarAsync(Receta entity);
         Task EliminarAsync(int id);
+        Task<IEnumerable<Receta>> GetRecetasPendientesFarmaciaAsync();
+        Task<Receta?> GetRecetaConDetallesAsync(int id);
     }
 }

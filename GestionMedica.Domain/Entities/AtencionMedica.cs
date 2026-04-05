@@ -33,6 +33,10 @@ public class AtencionMedica
     [Required]
     public DateTime FechaHora { get; set; }
 
+    public bool EsFeDeErrata { get; set; } = false;
+
+    public int? AtencionOriginalId { get; set; }
+
     [ForeignKey(nameof(ConsultaId))]
     public Consulta? Consulta { get; set; }
 

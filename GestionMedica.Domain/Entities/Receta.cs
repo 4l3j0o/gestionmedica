@@ -20,6 +20,8 @@ public class Receta
     [Column(TypeName = "text")]
     public required string IndicacionesGenerales { get; set; }
 
+    public string Estado { get; set; } = "Pendiente";
+
     [ForeignKey(nameof(AtencionMedicaId))]
     public AtencionMedica? AtencionMedica { get; set; }
 

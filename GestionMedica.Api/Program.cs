@@ -2,6 +2,7 @@ using GestionMedica.Infrastructure.Data;
 using GestionMedica.Domain.Interfaces;
 using GestionMedica.Infrastructure.Repositories;
 using GestionMedica.Aplication.Services;
+using GestionMedica.Aplication.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -70,6 +71,18 @@ builder.Services.AddScoped<VentaFarmaciaService>();
 builder.Services.AddScoped<DetalleVentaFarmaciaService>();
 
 builder.Services.AddScoped<AuthService>(); // New Auth Service
+
+builder.Services.AddScoped<IFarmaciaService, FarmaciaService>(); // Farmacia Service
+builder.Services.AddScoped<ICuentaVisitaService, CuentaVisitaService>(); // Cuenta Visita Service
+builder.Services.AddScoped<IAgendaService, AgendaService>(); // Agenda Service
+builder.Services.AddScoped<IValidacionService, ValidacionService>(); // Validacion Service
+builder.Services.AddScoped<IReporteService, ReporteService>(); // Reporte Service
+
+// Repositories adicionales
+builder.Services.AddScoped<ICuentaVisitaRepository, CuentaVisitaRepository>();
+builder.Services.AddScoped<ITarifaEspecialidadRepository, TarifaEspecialidadRepository>();
+builder.Services.AddScoped<IConfiguracionHorarioMedicoRepository, ConfiguracionHorarioMedicoRepository>();
+builder.Services.AddScoped<INotificacionRepository, NotificacionRepository>();
 
 // Configure JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");

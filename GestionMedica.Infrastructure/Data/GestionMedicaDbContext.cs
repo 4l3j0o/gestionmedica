@@ -38,6 +38,11 @@ namespace GestionMedica.Infrastructure.Data
         public DbSet<DetalleReceta> DetallesReceta { get; set; } = null!;
         public DbSet<VentaFarmacia> VentasFarmacia { get; set; } = null!;
         public DbSet<DetalleVentaFarmacia> DetallesVentaFarmacia { get; set; } = null!;
+        public DbSet<CuentaVisita> CuentasVisita { get; set; } = null!;
+        public DbSet<ItemCuentaVisita> ItemsCuentaVisita { get; set; } = null!;
+        public DbSet<Notificacion> Notificaciones { get; set; } = null!;
+        public DbSet<TarifaEspecialidad> TarifasEspecialidad { get; set; } = null!;
+        public DbSet<ConfiguracionHorarioMedico> ConfiguracionesHorarioMedico { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -104,6 +109,9 @@ namespace GestionMedica.Infrastructure.Data
             modelBuilder.Entity<Lote>().Property(x => x.PrecioCompra).HasColumnType("decimal(10,2)");
             modelBuilder.Entity<VentaFarmacia>().Property(x => x.TotalPagado).HasColumnType("decimal(10,2)");
             modelBuilder.Entity<DetalleVentaFarmacia>().Property(x => x.PrecioUnitario).HasColumnType("decimal(10,2)");
+            modelBuilder.Entity<CuentaVisita>().Property(x => x.Total).HasColumnType("decimal(10,2)");
+            modelBuilder.Entity<ItemCuentaVisita>().Property(x => x.Monto).HasColumnType("decimal(10,2)");
+            modelBuilder.Entity<TarifaEspecialidad>().Property(x => x.MontoBase).HasColumnType("decimal(10,2)");
 
 
             foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))

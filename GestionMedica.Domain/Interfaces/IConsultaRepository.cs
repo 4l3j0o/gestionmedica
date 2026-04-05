@@ -11,5 +11,7 @@ namespace GestionMedica.Domain.Interfaces
         Task CrearAsync(Consulta entity);
         Task ActualizarAsync(Consulta entity);
         Task EliminarAsync(int id);
+        Task<IEnumerable<Consulta>> GetAgendaDelDiaAsync(DateTime fecha, int? medicoId);
+        Task<bool> TieneConflictoHorarioAsync(int medicoId, DateTime fechaHora, int duracionMin);
     }
 }

@@ -4,12 +4,15 @@ using System.Linq;
 using System.Threading.Tasks;
 using GestionMedica.Aplication.DTOs;
 using GestionMedica.Aplication.Services;
+using GestionMedica.Aplication.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GestionMedica.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class ConsultaController : ControllerBase
     {
         private readonly ConsultaService _service;

@@ -11,5 +11,6 @@ namespace GestionMedica.Domain.Interfaces
         Task CrearAsync(AtencionMedica entity);
         Task ActualizarAsync(AtencionMedica entity);
         Task EliminarAsync(int id);
+        Task<AtencionMedica?> ObtenerPorConsultaIdAsync(int consultaId);
     }
 }

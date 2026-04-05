@@ -121,6 +121,42 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.ToTable("Consultas");
                 });
 
+            modelBuilder.Entity("GestionMedica.Domain.Entities.CuentaVisita", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ConsultaId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("FechaApertura")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("FechaCierre")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PacienteId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsultaId")
+                        .IsUnique();
+
+                    b.HasIndex("PacienteId");
+
+                    b.ToTable("CuentasVisita");
+                });
+
             modelBuilder.Entity("GestionMedica.Domain.Entities.DetalleReceta", b =>
                 {
                     b.Property<int>("Id")
@@ -316,6 +352,35 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.ToTable("Facturas");
                 });
 
+            modelBuilder.Entity("GestionMedica.Domain.Entities.ItemCuentaVisita", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Concepto")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("CuentaVisitaId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Monto")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CuentaVisitaId");
+
+                    b.ToTable("ItemsCuentaVisita");
+                });
+
             modelBuilder.Entity("GestionMedica.Domain.Entities.Lote", b =>
                 {
                     b.Property<int>("Id")
@@ -371,6 +436,13 @@ namespace GestionMedica.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<int>("StockMinimo")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UbicacionFisica")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
 
@@ -464,6 +536,43 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("MovimientosInventario");
+                });
+
+            modelBuilder.Entity("GestionMedica.Domain.Entities.Notificacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ConsultaId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Leida")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Mensaje")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int?>("PacienteId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsultaId");
+
+                    b.HasIndex("PacienteId");
+
+                    b.ToTable("Notificaciones");
                 });
 
             modelBuilder.Entity("GestionMedica.Domain.Entities.Paciente", b =>
@@ -817,6 +926,25 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("GestionMedica.Domain.Entities.CuentaVisita", b =>
+                {
+                    b.HasOne("GestionMedica.Domain.Entities.Consulta", "Consulta")
+                        .WithMany()
+                        .HasForeignKey("ConsultaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GestionMedica.Domain.Entities.Paciente", "Paciente")
+                        .WithMany()
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Consulta");
+
+                    b.Navigation("Paciente");
+                });
+
             modelBuilder.Entity("GestionMedica.Domain.Entities.DetalleReceta", b =>
                 {
                     b.HasOne("GestionMedica.Domain.Entities.Medicamento", "Medicamento")
@@ -901,6 +1029,17 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("GestionMedica.Domain.Entities.ItemCuentaVisita", b =>
+                {
+                    b.HasOne("GestionMedica.Domain.Entities.CuentaVisita", "CuentaVisita")
+                        .WithMany("Items")
+                        .HasForeignKey("CuentaVisitaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CuentaVisita");
+                });
+
             modelBuilder.Entity("GestionMedica.Domain.Entities.Lote", b =>
                 {
                     b.HasOne("GestionMedica.Domain.Entities.Medicamento", "Medicamento")
@@ -948,6 +1087,21 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.Navigation("Lote");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("GestionMedica.Domain.Entities.Notificacion", b =>
+                {
+                    b.HasOne("GestionMedica.Domain.Entities.Consulta", "Consulta")
+                        .WithMany()
+                        .HasForeignKey("ConsultaId");
+
+                    b.HasOne("GestionMedica.Domain.Entities.Paciente", "Paciente")
+                        .WithMany()
+                        .HasForeignKey("PacienteId");
+
+                    b.Navigation("Consulta");
+
+                    b.Navigation("Paciente");
                 });
 
             modelBuilder.Entity("GestionMedica.Domain.Entities.Paciente", b =>
@@ -1065,6 +1219,11 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.Navigation("Factura");
 
                     b.Navigation("Triaje");
+                });
+
+            modelBuilder.Entity("GestionMedica.Domain.Entities.CuentaVisita", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("GestionMedica.Domain.Entities.Diagnostico", b =>
