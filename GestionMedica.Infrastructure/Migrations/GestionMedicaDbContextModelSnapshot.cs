@@ -30,24 +30,34 @@ namespace GestionMedica.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Avaluo")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int>("ConsultaId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("FeDeErratas")
+                        .HasColumnType("text");
 
                     b.Property<DateTime>("FechaHora")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("MotivoConsulta")
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Objetivo")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("PersonalMedicoId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Sintomas")
+                    b.Property<string>("Plan")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Tratamiento")
+                    b.Property<string>("Subjetivo")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -440,10 +450,13 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.Property<int>("StockMinimo")
                         .HasColumnType("integer");
 
+<<<<<<< HEAD
                     b.Property<string>("UbicacionFisica")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+=======
+>>>>>>> 163c69db2cf57558863a67aa3bd3105f3b09562d
                     b.HasKey("Id");
 
                     b.ToTable("Medicamentos");
@@ -591,6 +604,21 @@ namespace GestionMedica.Infrastructure.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<string>("ContactoEmergenciaNombre")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ContactoEmergenciaTelefono")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HabitosToxicos")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<int>("PersonaId")
                         .HasColumnType("integer");
 
@@ -630,16 +658,40 @@ namespace GestionMedica.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("EstadoCivil")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<DateOnly>("FechaNac")
                         .HasColumnType("date");
+
+                    b.Property<string>("Genero")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("LugarNacimiento")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("NivelEducativo")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Ocupacion")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Religion")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 

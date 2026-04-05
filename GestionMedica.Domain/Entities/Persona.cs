@@ -38,6 +38,24 @@ public class Persona
     [MaxLength(100)]
     public required string LugarNacimiento { get; set; }
 
+    [MaxLength(100)]
+    public string? Email { get; set; }
+
+    [MaxLength(20)]
+    public string? Genero { get; set; }
+
+    [MaxLength(100)]
+    public string? Ocupacion { get; set; }
+
+    [MaxLength(50)]
+    public string? EstadoCivil { get; set; }
+
+    [MaxLength(100)]
+    public string? NivelEducativo { get; set; }
+
+    [MaxLength(100)]
+    public string? Religion { get; set; }
+
     public Usuario? Usuario { get; set; }
     public PersonalMedico? PersonalMedico { get; set; }
     public Paciente? Paciente { get; set; }

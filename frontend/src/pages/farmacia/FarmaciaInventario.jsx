@@ -8,7 +8,9 @@ import {
   MagnifyingGlassIcon, 
   PlusIcon,
   ExclamationTriangleIcon,
-  ArrowPathIcon
+  ArrowPathIcon,
+  ShoppingBagIcon,
+  ArchiveBoxIcon
 } from '@heroicons/react/24/outline';
 
 const FarmaciaInventario = () => {
@@ -20,10 +22,11 @@ const FarmaciaInventario = () => {
   const fetchStock = async () => {
     setLoading(true);
     try {
+      // Usamos el servicio de farmacia que ahora debería devolver StockActual y StockMinimo
       const data = await farmaciaService.getAll({ nombre: searchTerm });
       setMedicamentos(data);
     } catch (err) {
-      showToast('error', 'Error al cargar el inventario');
+      showToast('error', 'Error al cargar el inventario: ' + err.message);
     } finally {
       setLoading(false);
     }
@@ -38,81 +41,122 @@ const FarmaciaInventario = () => {
     fetchStock();
   };
 
+  const stockCriticoCount = medicamentos.filter(m => m.stockActual <= m.stockMinimo).length;
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h1 className="text-2xl font-black text-neutral-800 flex items-center gap-3">
-          <BuildingStorefrontIcon className="w-8 h-8 text-primary-800" />
-          Inventario de Farmacia
-        </h1>
-        <div className="flex gap-3">
-          <Button variant="outline" icon={PlusIcon}>Agregar Medicamento</Button>
-          <Button variant="primary" icon={ArrowPathIcon}>Registrar Venta</Button>
+    <div className="max-w-7xl mx-auto space-y-10 pb-20">
+      {/* Header Premium */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 bg-white p-8 rounded-[2.5rem] shadow-premium border border-neutral-100">
+        <div>
+          <div className="flex items-center gap-4 mb-2">
+            <div className="p-3 bg-primary-100 text-primary-800 rounded-2xl">
+              <BuildingStorefrontIcon className="w-8 h-8" />
+            </div>
+            <h1 className="text-3xl font-black text-neutral-800 tracking-tight">Control de Farmacia</h1>
+          </div>
+          <p className="text-neutral-500 font-medium ml-1">Gestión integral de stock, lotes y dispensación de medicamentos.</p>
+        </div>
+        <div className="flex gap-4">
+          <Button variant="outline" className="rounded-2xl px-6" icon={PlusIcon}>Nuevo Medicamento</Button>
+          <Button variant="primary" className="rounded-2xl px-8 bg-emerald-600 hover:bg-emerald-500 border-none shadow-lg shadow-emerald-900/10" icon={ShoppingBagIcon}>Registrar Salida</Button>
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-2xl shadow-card border border-neutral-100 flex flex-col md:flex-row md:items-center gap-4">
-        <form onSubmit={handleSearch} className="flex-1 flex gap-4">
-          <Input 
-            label="Buscar por nombre o código" 
-            value={searchTerm} 
-            onChange={(e) => setSearchTerm(e.target.value)} 
-            placeholder="Ej: Paracetamol"
-            className="flex-1"
-          />
-          <div className="pt-8">
-            <Button type="submit" variant="ghost" icon={MagnifyingGlassIcon} loading={loading}>
-              Buscar
-            </Button>
-          </div>
-        </form>
-        
-        <div className="bg-amber-50 px-6 py-4 rounded-xl border border-amber-100 flex items-center gap-4">
-          <ExclamationTriangleIcon className="w-6 h-6 text-amber-600" />
-          <div>
-            <p className="text-xs font-bold text-amber-800 uppercase tracking-widest">Alerta de Stock</p>
-            <p className="text-sm text-amber-700 font-medium">3 medicamentos bajo el mínimo</p>
+      {/* Filtros y Alertas */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div className="lg:col-span-3 bg-white p-8 rounded-[2.5rem] shadow-premium border border-neutral-100">
+           <form onSubmit={handleSearch} className="flex gap-4 items-end">
+              <div className="flex-1">
+                <Input 
+                  label="Búsqueda por nombre o principio activo" 
+                  value={searchTerm} 
+                  onChange={(e) => setSearchTerm(e.target.value)} 
+                  placeholder="Ej: Ibuprofeno 400mg"
+                  className="bg-neutral-50 border-none focus:ring-primary-100"
+                />
+              </div>
+              <Button type="submit" variant="ghost" className="h-12 px-8 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-black" icon={MagnifyingGlassIcon} loading={loading}>
+                Filtrar
+              </Button>
+           </form>
+        </div>
+
+        <div className={`p-8 rounded-[2.5rem] border transition-all ${stockCriticoCount > 0 ? 'bg-rose-50 border-rose-100 shadow-rose-900/5' : 'bg-success-light border-success/10'}`}>
+          <div className="flex items-center gap-4">
+            <div className={`p-3 rounded-2xl ${stockCriticoCount > 0 ? 'bg-rose-500 text-white' : 'bg-success-dark text-white'}`}>
+              <ExclamationTriangleIcon className="w-6 h-6" />
+            </div>
+            <div>
+              <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${stockCriticoCount > 0 ? 'text-rose-600' : 'text-success-dark'}`}>Monitoreo Stock</p>
+              <p className={`text-xl font-black ${stockCriticoCount > 0 ? 'text-rose-900' : 'text-neutral-800'}`}>
+                {stockCriticoCount} Críticos
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-card border border-neutral-100 overflow-hidden">
-        <table className="w-full text-left">
+      {/* Tabla de Inventario */}
+      <div className="bg-white rounded-[2.5rem] shadow-premium border border-neutral-100 overflow-hidden">
+        <table className="w-full">
           <thead>
-            <tr className="bg-neutral-50 border-b border-neutral-100">
-              <th className="px-6 py-4 text-xs font-black text-neutral-400 uppercase tracking-widest">Medicamento</th>
-              <th className="px-6 py-4 text-xs font-black text-neutral-400 uppercase tracking-widest">Categoría</th>
-              <th className="px-6 py-4 text-xs font-black text-neutral-400 uppercase tracking-widest">Precio Unit.</th>
-              <th className="px-6 py-4 text-xs font-black text-neutral-400 uppercase tracking-widest">Stock Actual</th>
-              <th className="px-6 py-4 text-xs font-black text-neutral-400 uppercase tracking-widest">Estado</th>
+            <tr className="bg-neutral-50/50 border-b border-neutral-100">
+              <th className="px-10 py-6 text-left text-[10px] font-black text-neutral-400 uppercase tracking-[0.15em]">Medicamento</th>
+              <th className="px-10 py-6 text-left text-[10px] font-black text-neutral-400 uppercase tracking-[0.15em]">Presentación</th>
+              <th className="px-10 py-6 text-right text-[10px] font-black text-neutral-400 uppercase tracking-[0.15em]">P. Unitario</th>
+              <th className="px-10 py-6 text-center text-[10px] font-black text-neutral-400 uppercase tracking-[0.15em]">Stock Actual</th>
+              <th className="px-10 py-6 text-center text-[10px] font-black text-neutral-400 uppercase tracking-[0.15em]">Config. Mínimo</th>
+              <th className="px-10 py-6 text-center text-[10px] font-black text-neutral-400 uppercase tracking-[0.15em]">Estado</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-50">
             {medicamentos.length > 0 ? medicamentos.map((m) => (
-              <tr key={m.id} className="hover:bg-neutral-50/50 transition-colors">
-                <td className="px-6 py-4">
-                  <p className="text-sm font-bold text-neutral-800">{m.nombre}</p>
-                  <p className="text-[10px] text-neutral-400 uppercase font-black tracking-widest">{m.codigo || 'S/C'}</p>
+              <tr key={m.id} className="hover:bg-neutral-50/50 transition-all group">
+                <td className="px-10 py-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 bg-neutral-100 rounded-xl flex items-center justify-center text-neutral-400 group-hover:bg-primary-50 group-hover:text-primary-600 transition-colors">
+                        <ArchiveBoxIcon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-black text-neutral-800 leading-none">{m.nombre}</p>
+                      <p className="text-[10px] text-neutral-400 font-bold mt-1 uppercase tracking-wider">REF: MEDIC-{m.id?.toString().padStart(4, '0')}</p>
+                    </div>
+                  </div>
                 </td>
-                <td className="px-6 py-4 text-sm text-neutral-600">General</td>
-                <td className="px-6 py-4 text-sm font-black text-primary-800">Bs. {m.precioUnitario || '0.00'}</td>
-                <td className="px-6 py-4">
-                  <span className={`text-sm font-bold ${m.stock <= (m.stockMinimo || 10) ? 'text-danger-600' : 'text-neutral-800'}`}>
-                    {m.stock} {m.presentacion || 'unidades'}
+                <td className="px-10 py-6 text-sm font-bold text-neutral-600 italic">
+                  {m.presentacion}
+                </td>
+                <td className="px-10 py-6 text-right">
+                   <span className="text-sm font-black text-primary-900 bg-primary-50 px-3 py-1 rounded-lg">Bs. {m.precioUnitario?.toFixed(2)}</span>
+                </td>
+                <td className="px-10 py-6 text-center">
+                  <span className={`text-lg font-black ${m.stockActual <= m.stockMinimo ? 'text-rose-600' : 'text-neutral-800'}`}>
+                    {m.stockActual}
                   </span>
+                  <span className="text-[10px] font-bold text-neutral-400 ml-2 uppercase">uds</span>
                 </td>
-                <td className="px-6 py-4">
-                  {m.stock <= (m.stockMinimo || 10) ? (
-                    <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-danger-50 text-danger-700 border border-danger-100">Stock Crítico</span>
+                <td className="px-10 py-6 text-center font-bold text-neutral-400 text-xs">
+                   {m.stockMinimo}uds
+                </td>
+                <td className="px-10 py-6 text-center">
+                  {m.stockActual <= m.stockMinimo ? (
+                    <span className="inline-flex items-center px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-rose-50 text-rose-600 border border-rose-100 animate-pulse">
+                      Reabastecer
+                    </span>
                   ) : (
-                    <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-success-light text-success-dark border border-success/20">Disponible</span>
+                    <span className="inline-flex items-center px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-emerald-50 text-emerald-700 border border-emerald-100">
+                      Óptimo
+                    </span>
                   )}
                 </td>
               </tr>
             )) : (
               <tr>
-                <td colSpan="5" className="px-6 py-12 text-center text-neutral-400 italic">
-                   No hay medicamentos registrados en el sistema.
+                <td colSpan="6" className="px-10 py-20 text-center">
+                   <div className="max-w-xs mx-auto space-y-4">
+                      <ArchiveBoxIcon className="w-12 h-12 text-neutral-200 mx-auto" />
+                      <p className="text-neutral-400 font-black uppercase text-xs tracking-widest">No se encontraron medicamentos</p>
+                   </div>
                 </td>
               </tr>
             )}

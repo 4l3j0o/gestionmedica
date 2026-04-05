@@ -18,17 +18,27 @@ public class AtencionMedica
     [Required]
     public int PersonalMedicoId { get; set; }
 
+    // SOAP Fields
     [Required]
     [Column(TypeName = "text")]
-    public required string MotivoConsulta { get; set; }
+    public string Subjetivo { get; set; } = string.Empty;
 
     [Required]
     [Column(TypeName = "text")]
-    public required string Sintomas { get; set; }
+    public string Objetivo { get; set; } = string.Empty;
 
     [Required]
     [Column(TypeName = "text")]
-    public required string Tratamiento { get; set; }
+    public string Avaluo { get; set; } = string.Empty;
+
+    [Required]
+    [Column(TypeName = "text")]
+    public string Plan { get; set; } = string.Empty;
+
+    [Column(TypeName = "text")]
+    public string? FeDeErratas { get; set; }
+
+    public bool IsLocked { get; set; } = false;
 
     [Required]
     public DateTime FechaHora { get; set; }
@@ -45,4 +55,12 @@ public class AtencionMedica
 
     public ICollection<DiagnosticoAtencion> DiagnosticosAtencion { get; set; } = new List<DiagnosticoAtencion>();
     public ICollection<Receta> Recetas { get; set; } = new List<Receta>();
+
+    // Compatibility properties (legacy mapping or just in case)
+    [NotMapped]
+    public string MotivoConsulta { get => Subjetivo; set => Subjetivo = value; }
+    [NotMapped]
+    public string Sintomas { get => Subjetivo; set => Subjetivo = value; }
+    [NotMapped]
+    public string Tratamiento { get => Plan; set => Plan = value; }
 }

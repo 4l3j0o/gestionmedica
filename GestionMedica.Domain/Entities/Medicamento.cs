@@ -21,10 +21,15 @@ public class Medicamento
     [Column(TypeName = "decimal(10,2)")]
     public decimal PrecioUnitario { get; set; }
 
+<<<<<<< HEAD
     [MaxLength(200)]
     public string? UbicacionFisica { get; set; }
 
     public int StockMinimo { get; set; } = 10;
+=======
+    [Required]
+    public int StockMinimo { get; set; }
+>>>>>>> 163c69db2cf57558863a67aa3bd3105f3b09562d
 
     public ICollection<Lote> Lotes { get; set; } = new List<Lote>();
     public ICollection<DetalleReceta> DetallesRecetas { get; set; } = new List<DetalleReceta>();

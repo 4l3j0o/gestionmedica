@@ -24,6 +24,17 @@ public class Paciente
     [MaxLength(1000)]
     public string? Antecedentes { get; set; }
 
+    [MaxLength(100)]
+    public string? ContactoEmergenciaNombre { get; set; }
+
+    [MaxLength(20)]
+    public string? ContactoEmergenciaTelefono { get; set; }
+
+    [MaxLength(200)]
+    public string? HabitosToxicos { get; set; }
+
+    public DateTime FechaRegistro { get; set; } = DateTime.Now;
+
     [ForeignKey(nameof(PersonaId))]
     public Persona? Persona { get; set; }
 

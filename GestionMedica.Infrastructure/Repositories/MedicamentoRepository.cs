@@ -16,9 +16,11 @@ namespace GestionMedica.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<List<Medicamento>> ObtenerTodosAsync() => await _context.Set<Medicamento>().ToListAsync();
+        public async Task<List<Medicamento>> ObtenerTodosAsync() => 
+            await _context.Set<Medicamento>().Include(m => m.Lotes).ToListAsync();
 
-        public async Task<Medicamento?> ObtenerPorIdAsync(int id) => await _context.Set<Medicamento>().FindAsync(id);
+        public async Task<Medicamento?> ObtenerPorIdAsync(int id) => 
+            await _context.Set<Medicamento>().Include(m => m.Lotes).FirstOrDefaultAsync(m => m.Id == id);
 
         public async Task CrearAsync(Medicamento entity)
         {

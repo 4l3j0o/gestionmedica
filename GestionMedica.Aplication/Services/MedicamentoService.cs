@@ -1,4 +1,4 @@
-using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using GestionMedica.Domain.Entities;
@@ -16,7 +16,19 @@ namespace GestionMedica.Aplication.Services
             _repo = repo;
         }
 
-        public async Task<List<Medicamento>> ObtenerTodos() => await _repo.ObtenerTodosAsync();
+        public async Task<List<MedicamentoDTO>> ObtenerTodos()
+        {
+            var medicamentos = await _repo.ObtenerTodosAsync();
+            return medicamentos.Select(m => new MedicamentoDTO
+            {
+                Id = m.Id,
+                Nombre = m.Nombre,
+                Presentacion = m.Presentacion,
+                PrecioUnitario = m.PrecioUnitario,
+                StockMinimo = m.StockMinimo,
+                StockActual = m.Lotes.Sum(l => l.StockActual)
+            }).ToList();
+        }
 
         public async Task<Medicamento?> ObtenerPorId(int id) => await _repo.ObtenerPorIdAsync(id);
         
@@ -24,8 +36,30 @@ namespace GestionMedica.Aplication.Services
         {
             var medicamento = await _repo.ObtenerPorIdAsync(medicamentoId);
             if (medicamento == null) throw new Exception("Medicamento no encontrado");
-            // Simplified logic: Stock actual generally managed through Lotes, but for requirement completeness.
-            // medicamento.StockMinimo -= 0; // Assuming actual stock is managed in Lotes or a different column. For simulation we might just log movement.
+
+            int totalDisponible = medicamento.Lotes.Sum(l => l.StockActual);
+            if (totalDisponible < cantidad) throw new Exception($"Stock insuficiente. Disponible: {totalDisponible}, Requerido: {cantidad}");
+
+            int restante = cantidad;
+            // Ordenar por fecha de vencimiento (FIFO)
+            var lotesDisponibles = medicamento.Lotes
+                .Where(l => l.StockActual > 0)
+                .OrderBy(l => l.FechaVencimiento)
+                .ToList();
+
+            foreach (var lote in lotesDisponibles)
+            {
+                if (restante <= 0) break;
+
+                int aDescontar = Math.Min(lote.StockActual, restante);
+                lote.StockActual -= aDescontar;
+                restante -= aDescontar;
+
+                // Aquí se debería crear un registro en MovimientoInventario
+                // lote.MovimientosInventario.Add(new MovimientoInventario { ... });
+            }
+
+            await _repo.ActualizarAsync(medicamento);
         }
     }
 }

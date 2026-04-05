@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { facturacionService } from '@/services/facturacion';
+import { metodoPagoService } from '@/services/metodoPago';
 import { useToast } from '@/contexts/ToastContext';
 import { useAuth } from '@/hooks/useAuth';
 import Button from '@/components/ui/Button';
@@ -13,12 +14,15 @@ import {
   TrashIcon, 
   PlusCircleIcon,
   CheckCircleIcon,
-  InformationCircleIcon
+  InformationCircleIcon,
+  DocumentDuplicateIcon
 } from '@heroicons/react/24/outline';
 
 const schema = z.object({
-  pacienteId: z.number().min(1, 'Debe seleccionar un paciente'),
-  metodoPago: z.enum(['Efectivo', 'Tarjeta', 'Transferencia', 'QR']),
+  razonSocial: z.string().min(2, 'Razón Social requerida'),
+  nitCi: z.string().min(5, 'NIT/CI inválido'),
+  metodoPagoId: z.string().min(1, 'Seleccione un método de pago'),
+  nroFactura: z.string().min(1, 'Nro. de Factura requerido'),
   notas: z.string().optional(),
 });
 
@@ -26,20 +30,35 @@ const FacturacionNueva = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const { rol, ROLES } = useAuth();
+  const { rol, ROLES, user } = useAuth();
   
   const [items, setItems] = useState([
-    { id: 1, descripcion: 'Consulta Médica General', precio: 100, cantidad: 1 },
+    { id: 1, descripcion: 'Consulta Médica Especializada', precio: 150, cantidad: 1 },
   ]);
   const [descuento, setDescuento] = useState(0);
+  const [metodosPago, setMetodosPago] = useState([]);
+  const [consultaId] = useState(Number(searchParams.get('consultaId')) || 0);
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, formState: { errors, isSubmitting }, watch } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      pacienteId: Number(searchParams.get('pacienteId')) || 0,
-      metodoPago: 'Efectivo',
+      razonSocial: 'S/N',
+      nitCi: '0',
+      nroFactura: `FAC-${Math.floor(100000 + Math.random() * 900000)}`,
     }
   });
+
+  useEffect(() => {
+    const fetchMetodos = async () => {
+      try {
+        const data = await metodoPagoService.getAll();
+        setMetodosPago(data);
+      } catch (err) {
+        showToast('error', 'No se pudieron cargar los métodos de pago');
+      }
+    };
+    fetchMetodos();
+  }, []);
 
   const subtotal = items.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
   const total = subtotal - descuento;
@@ -59,51 +78,78 @@ const FacturacionNueva = () => {
   const onSubmit = async (data) => {
     try {
       const payload = {
-        ...data,
-        subtotal,
-        descuento,
-        total,
-        items,
-        fecha: new Date().toISOString(),
+        consultaId: consultaId,
+        usuarioId: user.id, // ID del recepcionista/director que cobra
+        metodoPagoId: Number(data.metodoPagoId),
+        razonSocial: data.razonSocial,
+        nitCi: data.nitCi,
+        montoSubtotal: subtotal,
+        montoDescuento: descuento,
+        montoTotal: total,
+        fechaEmision: new Date().toISOString(),
+        nroFactura: data.nroFactura,
+        estado: 'Pagada'
       };
 
       await facturacionService.create(payload);
-      showToast('success', 'Factura generada y cobro registrado correctamente.');
+      showToast('success', 'Pago procesado y factura registrada correctamente.');
       navigate('/dashboard');
     } catch (err) {
-      showToast('error', 'Error al generar factura');
+      showToast('error', 'Error al procesar el pago: ' + (err.response?.data || err.message));
     }
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-20">
+    <div className="max-w-6xl mx-auto space-y-10 pb-24">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-black text-neutral-800 flex items-center gap-3">
-          <CreditCardIcon className="w-8 h-8 text-primary-800" />
-          Nueva Facturación
-        </h1>
-        <div className="px-4 py-2 bg-neutral-100 rounded-xl text-xs font-bold text-neutral-500 uppercase tracking-widest border border-neutral-200">
-           Borrador #8392
+        <div>
+          <h1 className="text-3xl font-black text-neutral-800 flex items-center gap-4">
+            <div className="p-3 bg-emerald-100 text-emerald-700 rounded-2xl">
+                <CreditCardIcon className="w-8 h-8" />
+            </div>
+            Gestión de Cobro y Facturación
+          </h1>
+          <p className="text-neutral-500 font-medium mt-1 uppercase text-[10px] tracking-widest">Módulo Administrativo Buen Samaritano</p>
+        </div>
+        <div className="flex flex-col items-end">
+           <div className="px-4 py-2 bg-neutral-100 rounded-xl text-xs font-black text-neutral-500 border border-neutral-200">
+              ID CONSULTA: #{consultaId || 'N/A'}
+           </div>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2 space-y-6">
+      <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        <div className="lg:col-span-2 space-y-8">
+          {/* Cliente Info */}
+          <div className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-neutral-100">
+             <h2 className="text-lg font-black text-neutral-800 mb-8 flex items-center gap-3">
+              <DocumentDuplicateIcon className="w-6 h-6 text-primary-600" />
+              Datos del Contribuyente
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+               <Input label="Razón Social / Nombre" {...register('razonSocial')} error={errors.razonSocial?.message} />
+               <Input label="NIT / CI" {...register('nitCi')} error={errors.nitCi?.message} />
+               <div className="md:col-span-2">
+                  <Input label="Nº Factura / Recibo Externo" {...register('nroFactura')} error={errors.nroFactura?.message} />
+               </div>
+            </div>
+          </div>
+
           {/* Items Table */}
-          <div className="bg-white p-8 rounded-2xl shadow-card border border-neutral-100">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-bold text-neutral-800">Conceptos de Cobro</h2>
+          <div className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-neutral-100">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-lg font-black text-neutral-800">Detalle de Conceptos</h2>
               <Button type="button" variant="ghost" size="sm" icon={PlusCircleIcon} onClick={addItem}>
-                Agregar Concepto
+                Agregar Item
               </Button>
             </div>
             
             <div className="space-y-4">
               {items.map((item) => (
-                <div key={item.id} className="grid grid-cols-12 gap-4 items-center animate-fade-in group">
+                <div key={item.id} className="grid grid-cols-12 gap-4 items-center group bg-neutral-50 p-4 rounded-2xl border border-neutral-100 hover:bg-white hover:border-primary-200 transition-all">
                   <div className="col-span-6">
                     <Input 
-                      placeholder="Descripción" 
+                      placeholder="Descripción del servicio" 
                       value={item.descripcion} 
                       onChange={(e) => updateItem(item.id, 'descripcion', e.target.value)} 
                     />
@@ -124,16 +170,14 @@ const FacturacionNueva = () => {
                       onChange={(e) => updateItem(item.id, 'cantidad', parseInt(e.target.value) || 0)} 
                     />
                   </div>
-                  <div className="col-span-1 text-center font-bold text-neutral-700">
+                  <div className="col-span-2 text-right font-black text-neutral-800 pr-2">
                     {item.precio * item.cantidad}
-                  </div>
-                  <div className="col-span-1 flex justify-center">
                     <button 
                       type="button" 
                       onClick={() => removeItem(item.id)} 
-                      className="text-neutral-300 hover:text-danger-600 transition-colors"
+                      className="ml-3 text-neutral-300 hover:text-rose-600 transition-colors"
                     >
-                      <TrashIcon className="w-5 h-5" />
+                      <TrashIcon className="w-5 h-5 inline" />
                     </button>
                   </div>
                 </div>
@@ -141,70 +185,78 @@ const FacturacionNueva = () => {
             </div>
           </div>
 
-          <div className="bg-white p-8 rounded-2xl shadow-card border border-neutral-100 flex flex-col md:flex-row md:items-center gap-6">
-             <div className="flex-1">
-               <label className="text-xs font-bold text-neutral-400 uppercase tracking-widest mb-2 block">Método de Pago</label>
-               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                 {['Efectivo', 'Tarjeta', 'Transferencia', 'QR'].map(metodo => (
-                   <label key={metodo} className="cursor-pointer">
+          <div className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-neutral-100">
+             <h2 className="text-lg font-black text-neutral-800 mb-8">Modalidad de Pago</h2>
+             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {metodosPago.map(metodo => (
+                   <label key={metodo.id} className="cursor-pointer">
                       <input 
-                         type="radio" 
-                         className="peer hidden" 
-                         value={metodo} 
-                         {...register('metodoPago')} 
+                        type="radio" 
+                        className="peer hidden" 
+                        value={metodo.id} 
+                        {...register('metodoPagoId')} 
                       />
-                      <div className="w-full h-12 flex items-center justify-center border-2 border-neutral-100 rounded-xl text-sm font-bold text-neutral-500 peer-checked:border-primary-800 peer-checked:bg-primary-50 peer-checked:text-primary-900 transition-all">
-                        {metodo}
+                      <div className="w-full h-16 flex flex-col items-center justify-center border-2 border-neutral-100 rounded-2xl text-xs font-black text-neutral-400 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 hover:bg-neutral-50 transition-all uppercase tracking-widest">
+                         {metodo.nombre}
                       </div>
                    </label>
-                 ))}
-               </div>
+                ))}
              </div>
+             {errors.metodoPagoId && <p className="mt-4 text-xs font-bold text-rose-600">{errors.metodoPagoId.message}</p>}
           </div>
         </div>
 
         {/* Totals Summary */}
-        <div className="space-y-6">
-          <div className="bg-white p-8 rounded-2xl shadow-card border border-neutral-100 space-y-6">
-            <h3 className="text-lg font-bold text-neutral-800 border-b border-neutral-50 pb-4">Resumen de Cuenta</h3>
-            <div className="space-y-4">
-              <div className="flex justify-between text-sm font-medium text-neutral-600">
+        <div className="space-y-8">
+          <div className="bg-primary-900 p-10 rounded-[2.5rem] shadow-2xl text-white relative overflow-hidden">
+            <h3 className="text-xl font-black mb-10 border-b border-white/10 pb-6 tracking-tight uppercase">Liquidación</h3>
+            <div className="space-y-6">
+              <div className="flex justify-between text-sm font-bold text-primary-200 uppercase tracking-widest">
                 <span>Subtotal</span>
                 <span>Bs. {subtotal.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-sm font-bold text-danger-600">
-                <span>Descuento</span>
+              <div className="flex justify-between items-center text-sm font-bold text-rose-400">
+                <span className="uppercase tracking-widest">Descuento</span>
                 <div className="flex items-center gap-2">
                   {rol === ROLES.DIRECTOR ? (
                      <input 
                         type="number" 
                         value={descuento} 
                         onChange={(e) => setDescuento(parseFloat(e.target.value) || 0)} 
-                        className="w-20 text-right bg-neutral-50 border border-neutral-200 rounded px-2 py-1 text-xs"
+                        className="w-20 text-right bg-white/10 border border-white/20 rounded-xl px-3 py-2 text-white font-black text-xs outline-none focus:ring-4 focus:ring-white/10"
                      />
                   ) : (
-                    <span>Bs. 0.00</span>
+                    <span className="bg-white/5 px-4 py-2 rounded-xl text-white/40">Bs. 0.00</span>
                   )}
                 </div>
               </div>
               {rol !== ROLES.DIRECTOR && (
-                <p className="text-[10px] text-neutral-400 italic">Los descuentos requieren autorización del Director.</p>
+                <p className="text-[10px] text-white/30 italic font-medium">Los descuentos requieren acceso de Director.</p>
               )}
-              <div className="flex justify-between pt-4 border-t-2 border-primary-50">
-                <span className="text-sm font-bold text-neutral-800 uppercase tracking-widest">Total a Pagar</span>
-                <span className="text-2xl font-black text-primary-900">Bs. {total.toFixed(2)}</span>
+              <div className="flex flex-col pt-8 border-t border-white/10 mt-6">
+                <span className="text-[10px] font-black text-primary-400 uppercase tracking-[0.2em] mb-2 text-center">Importe Neto a Recibir</span>
+                <span className="text-5xl font-black text-white text-center tracking-tighter">
+                   <small className="text-lg mr-2 opacity-50">Bs.</small>
+                   {total.toFixed(2)}
+                </span>
               </div>
             </div>
 
-            <Button variant="primary" className="w-full py-6 text-lg" icon={CheckCircleIcon} type="submit" loading={isSubmitting}>
-              Pagar y Finalizar
+            <Button 
+                variant="primary" 
+                className="w-full !bg-emerald-500 hover:!bg-emerald-400 !text-white border-none py-6 text-xl font-black mt-12 rounded-[2rem] shadow-lg shadow-emerald-900/20 active:scale-95 transition-all" 
+                icon={CheckCircleIcon} 
+                type="submit" 
+                loading={isSubmitting}
+            >
+              Confirmar Pago
             </Button>
           </div>
 
-          <div className="bg-amber-50 p-6 rounded-2xl border border-amber-200 flex gap-4">
+          <div className="bg-amber-50 p-8 rounded-[2rem] border border-amber-200 flex gap-4 shadow-sm">
             <InformationCircleIcon className="w-6 h-6 text-amber-600 shrink-0" />
-            <p className="text-xs text-amber-700 leading-relaxed italic">
-              Este comprobante no tiene validez fiscal. Se debe emitir factura legal mediante el portal de impuestos nacionales correspondiente.
+            <p className="text-xs text-amber-900 leading-relaxed font-medium italic">
+              Este recibo de caja es para control interno. La factura fiscal pro-forma debe ser emitida simultáneamente siguiendo la normativa vigente de oficinas tributarias.
             </p>
           </div>
         </div>

@@ -19,6 +19,7 @@ namespace GestionMedica.Aplication.Services
         }
 
         public async Task<List<Paciente>> ObtenerTodos() => await _repo.ObtenerTodosAsync();
+        public async Task<List<Paciente>> ObtenerPorMedico(int medicoId) => await _repo.ObtenerPorMedicoAsync(medicoId);
         public async Task<Paciente?> ObtenerPorId(int id) => await _repo.ObtenerPorIdAsync(id);
 
         public async Task Crear(PacienteDTO dto)
@@ -34,10 +35,16 @@ namespace GestionMedica.Aplication.Services
                     FechaNac = dto.Persona.FechaNac,
                     Direccion = dto.Persona.Direccion,
                     Telefono = dto.Persona.Telefono,
-                    LugarNacimiento = dto.Persona.LugarNacimiento
+                    LugarNacimiento = dto.Persona.LugarNacimiento,
+                    Email = dto.Persona.Email,
+                    Genero = dto.Persona.Genero,
+                    Ocupacion = dto.Persona.Ocupacion,
+                    EstadoCivil = dto.Persona.EstadoCivil,
+                    NivelEducativo = dto.Persona.NivelEducativo,
+                    Religion = dto.Persona.Religion
                 };
                 await _personaRepo.CrearAsync(persona);
-                dto.PersonaId = persona.Id;
+                dto.PersonaId = (int?)persona.Id ?? 0;
             }
 
             var entity = new Paciente
@@ -45,7 +52,11 @@ namespace GestionMedica.Aplication.Services
                 PersonaId = dto.PersonaId,
                 TipoSangre = dto.TipoSangre,
                 Alergias = dto.Alergias,
-                Antecedentes = dto.Antecedentes
+                Antecedentes = dto.Antecedentes,
+                ContactoEmergenciaNombre = dto.ContactoEmergenciaNombre,
+                ContactoEmergenciaTelefono = dto.ContactoEmergenciaTelefono,
+                HabitosToxicos = dto.HabitosToxicos,
+                FechaRegistro = DateTime.UtcNow
             };
             await _repo.CrearAsync(entity);
         }
@@ -59,6 +70,9 @@ namespace GestionMedica.Aplication.Services
                 entity.TipoSangre = dto.TipoSangre;
                 entity.Alergias = dto.Alergias;
                 entity.Antecedentes = dto.Antecedentes;
+                entity.ContactoEmergenciaNombre = dto.ContactoEmergenciaNombre;
+                entity.ContactoEmergenciaTelefono = dto.ContactoEmergenciaTelefono;
+                entity.HabitosToxicos = dto.HabitosToxicos;
                 await _repo.ActualizarAsync(entity);
             }
             else throw new Exception("Paciente no encontrado");

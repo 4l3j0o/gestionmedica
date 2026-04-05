@@ -19,7 +19,18 @@ namespace GestionMedica.Infrastructure.Repositories
 
         public async Task<List<Paciente>> ObtenerTodosAsync()
         {
-            return await _context.Pacientes.ToListAsync();
+            return await _context.Pacientes.Include(p => p.Persona).ToListAsync();
+        }
+
+        public async Task<List<Paciente>> ObtenerPorMedicoAsync(int medicoId)
+        {
+            // Filtramos pacientes que tengan al menos una consulta con el médico especificado
+            return await _context.Consultas
+                .Where(c => c.PersonalMedicoId == medicoId)
+                .Select(c => c.Paciente!)
+                .Distinct()
+                .Include(p => p.Persona)
+                .ToListAsync();
         }
 
         public async Task<Paciente?> ObtenerPorIdAsync(int id)

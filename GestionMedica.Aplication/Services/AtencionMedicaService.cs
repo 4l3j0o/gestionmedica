@@ -26,7 +26,6 @@ namespace GestionMedica.Aplication.Services
             if (dto.ConsultaId <= 0) throw new Exception("ConsultaId inválido.");
             if (dto.PersonalMedicoId <= 0) throw new Exception("PersonalMedicoId inválido.");
             
-            // Relación 1:1, asegurarnos que la consulta exista:
             var consulta = await _consultaRepo.ObtenerPorIdAsync(dto.ConsultaId);
             if (consulta == null) throw new Exception("La consulta asociada no existe.");
             
@@ -34,10 +33,12 @@ namespace GestionMedica.Aplication.Services
             {
                 ConsultaId = dto.ConsultaId,
                 PersonalMedicoId = dto.PersonalMedicoId,
-                MotivoConsulta = dto.MotivoConsulta,
-                Sintomas = dto.Sintomas,
-                Tratamiento = dto.Tratamiento,
-                FechaHora = dto.FechaHora
+                Subjetivo = dto.Subjetivo,
+                Objetivo = dto.Objetivo,
+                Avaluo = dto.Avaluo,
+                Plan = dto.Plan,
+                FechaHora = dto.FechaHora,
+                IsLocked = true // Bloqueo inmediato tras guardar inicial
             };
             await _repo.CrearAsync(entity);
         }
@@ -47,6 +48,7 @@ namespace GestionMedica.Aplication.Services
             var entity = await _repo.ObtenerPorIdAsync(id);
             if (entity != null)
             {
+<<<<<<< HEAD
                 // BLOQUEAR EDICIÓN DIRECTA - Solo permite a través de fe de errata
                 if (!entity.EsFeDeErrata)
                 {
@@ -62,6 +64,22 @@ namespace GestionMedica.Aplication.Services
                 entity.Sintomas = dto.Sintomas;
                 entity.Tratamiento = dto.Tratamiento;
                 entity.FechaHora = dto.FechaHora;
+=======
+                if (entity.IsLocked)
+                {
+                    // Solo permitimos actualizar la Fe de Erratas
+                    entity.FeDeErratas = dto.FeDeErratas;
+                }
+                else
+                {
+                    // Si por algún motivo no estaba bloqueado, permitimos edición completa y bloqueamos
+                    entity.Subjetivo = dto.Subjetivo;
+                    entity.Objetivo = dto.Objetivo;
+                    entity.Avaluo = dto.Avaluo;
+                    entity.Plan = dto.Plan;
+                    entity.IsLocked = true;
+                }
+>>>>>>> 163c69db2cf57558863a67aa3bd3105f3b09562d
                 
                 await _repo.ActualizarAsync(entity);
             }
