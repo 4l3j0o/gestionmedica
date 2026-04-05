@@ -1,12 +1,28 @@
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+
 namespace GestionMedica.Domain.Entities;
 
+[Index(nameof(Email), IsUnique = true)]
 public class Usuario
 {
+    [Key]
     public int Id { get; set; }
+
+    [Required]
     public int PersonaId { get; set; }
+
+    [Required]
+    [MaxLength(70)]
+    [EmailAddress]
     public required string Email { get; set; }
 
-    public Persona Persona { get; set; } = null!;
+    [ForeignKey(nameof(PersonaId))]
+    public Persona? Persona { get; set; }
+
     public ICollection<UsuarioRol> UsuarioRoles { get; set; } = new List<UsuarioRol>();
     public ICollection<Consulta> Consultas { get; set; } = new List<Consulta>();
     public ICollection<Factura> Facturas { get; set; } = new List<Factura>();

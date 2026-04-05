@@ -1,13 +1,36 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System;
+using System.ComponentModel.DataAnnotations;
 
-namespace GestionMedica.Aplication.DTOs
+namespace GestionMedica.Aplication.DTOs;
+
+public class PersonaDTO
 {
-    public class PersonaDTO
-    {
-        public string Nombre { get; set; }
-        public string Apellido { get; set; }
-        public string Ci { get; set; }
-    }
+    public int? Id { get; set; }
+
+    [Required]
+    [MaxLength(100)]
+    public string Nombre { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(100)]
+    public string Apellido { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(13)]
+    public string Ci { get; set; } = string.Empty;
+
+    [Required]
+    public DateOnly FechaNac { get; set; }
+
+    [Required]
+    [MaxLength(100)]
+    public string Direccion { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(12)]
+    public string Telefono { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(100)]
+    public string LugarNacimiento { get; set; } = string.Empty;
 }
