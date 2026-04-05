@@ -24,6 +24,12 @@ public class Paciente
     [MaxLength(1000)]
     public string? Antecedentes { get; set; }
 
+    [MaxLength(100)]
+    public string? ContactoEmergenciaNombre { get; set; }
+
+    [MaxLength(20)]
+    public string? ContactoEmergenciaTelefono { get; set; }
+
     [ForeignKey(nameof(PersonaId))]
     public Persona? Persona { get; set; }
 

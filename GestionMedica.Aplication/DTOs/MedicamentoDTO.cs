@@ -16,4 +16,9 @@ public class MedicamentoDTO
 
     [Required]
     public decimal PrecioUnitario { get; set; }
+
+    [Required]
+    public int StockMinimo { get; set; }
+
+    public int StockActual { get; set; }
 }
