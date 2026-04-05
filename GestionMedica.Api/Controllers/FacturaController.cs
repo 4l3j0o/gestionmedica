@@ -35,6 +35,13 @@ namespace GestionMedica.Api.Controllers
             return Ok(result);
         }
 
+        [HttpGet("resumen/{year}")]
+        public async Task<IActionResult> ObtenerResumenMensual(int year)
+        {
+            var result = await _service.ObtenerResumenMensual(year);
+            return Ok(result);
+        }
+
         [HttpPost]
         public async Task<IActionResult> Crear(FacturaDTO dto)
         {

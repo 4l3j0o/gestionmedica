@@ -27,7 +27,10 @@ namespace GestionMedica.Aplication.Services
             var entity = new Usuario
             {
                 PersonaId = dto.PersonaId,
-                Email = dto.Email
+                Email = dto.Email,
+                Username = dto.Username,
+                Password = dto.Password,
+                Activo = true
             };
             await _repo.CrearAsync(entity);
         }
@@ -40,6 +43,8 @@ namespace GestionMedica.Aplication.Services
                 if (dto.PersonaId <= 0) throw new Exception("PersonaId inválido.");
                 entity.PersonaId = dto.PersonaId;
                 entity.Email = dto.Email;
+                if (!string.IsNullOrEmpty(dto.Username)) entity.Username = dto.Username;
+                if (!string.IsNullOrEmpty(dto.Password)) entity.Password = dto.Password;
                 await _repo.ActualizarAsync(entity);
             }
             else throw new Exception("Registro no encontrado");

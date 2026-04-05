@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using GestionMedica.Aplication.DTOs;
 using GestionMedica.Aplication.Services;
@@ -21,6 +23,13 @@ namespace GestionMedica.Api.Controllers
         public async Task<IActionResult> ObtenerTodos()
         {
             var result = await _service.ObtenerTodos();
+            return Ok(result);
+        }
+
+        [HttpGet("medico/{medicoId}")]
+        public async Task<IActionResult> ObtenerPorMedico(int medicoId)
+        {
+            var result = await _service.ObtenerPorMedico(medicoId);
             return Ok(result);
         }
 
@@ -75,6 +84,31 @@ namespace GestionMedica.Api.Controllers
             {
                 return BadRequest(ex.Message);
             }
+        }
+
+        [HttpPost("{id}/imagenes")]
+        public async Task<IActionResult> SubirImagenes(int id, Microsoft.AspNetCore.Http.IFormFile file)
+        {
+            if (file == null || file.Length == 0) return BadRequest("Archivo no subido.");
+            
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var permittedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
+            if (string.IsNullOrEmpty(extension) || !permittedExtensions.Contains(extension))
+                return BadRequest("Formato no válido.");
+
+            var folderPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "imagenes", "consultas", id.ToString());
+            if (!Directory.Exists(folderPath))
+            {
+                Directory.CreateDirectory(folderPath);
+            }
+
+            var filePath = Path.Combine(folderPath, Guid.NewGuid().ToString() + extension);
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            return Ok(new { Url = $"/imagenes/consultas/{id}/{Path.GetFileName(filePath)}" });
         }
     }
 }

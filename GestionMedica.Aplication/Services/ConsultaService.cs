@@ -17,6 +17,13 @@ namespace GestionMedica.Aplication.Services
         }
 
         public async Task<List<Consulta>> ObtenerTodos() => await _repo.ObtenerTodosAsync();
+        
+        public async Task<List<Consulta>> ObtenerPorMedico(int medicoId)
+        {
+            var todas = await _repo.ObtenerTodosAsync();
+            return todas.Where(c => c.PersonalMedicoId == medicoId).ToList();
+        }
+
         public async Task<Consulta?> ObtenerPorId(int id) => await _repo.ObtenerPorIdAsync(id);
 
         public async Task Crear(ConsultaDTO dto)

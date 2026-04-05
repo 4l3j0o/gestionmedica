@@ -16,6 +16,16 @@ public class Usuario
     public int PersonaId { get; set; }
 
     [Required]
+    [MaxLength(50)]
+    public required string Username { get; set; }
+
+    [Required]
+    [MaxLength(255)]
+    public required string Password { get; set; }
+
+    public bool Activo { get; set; } = true;
+
+    [Required]
     [MaxLength(70)]
     [EmailAddress]
     public required string Email { get; set; }

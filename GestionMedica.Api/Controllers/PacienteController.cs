@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using GestionMedica.Aplication.DTOs;
 using GestionMedica.Aplication.Services;
@@ -74,6 +75,48 @@ namespace GestionMedica.Api.Controllers
             catch (Exception ex)
             {
                 return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("seed")]
+        public async Task<IActionResult> Seed([FromServices] PersonaService personaService)
+        {
+            try
+            {
+                string[] bloodTypes = { "O+", "A-", "B+", "O-", "AB+", "O+", "A+", "B-", "AB-", "O+" };
+                
+                for (int i = 1; i <= 10; i++)
+                {
+                    var persona = new PersonaDTO
+                    {
+                        Nombre = $"PacienteDemo{i}",
+                        Apellido = $"Prueba{i}",
+                        Ci = $"123456{i}",
+                        FechaNac = new DateOnly(1980 + i, i, 15),
+                        Direccion = $"Av. Test #{i}",
+                        Telefono = $"7000000{i}",
+                        LugarNacimiento = "La Paz"
+                    };
+                    await personaService.Crear(persona);
+                    
+                    var todasPersonas = await personaService.ObtenerTodos();
+                    var insertedPersona = todasPersonas.FirstOrDefault(p => p.Ci == persona.Ci);
+                    
+                    if (insertedPersona != null && insertedPersona.Id != null)
+                    {
+                        var paciente = new PacienteDTO
+                        {
+                            PersonaId = (int)insertedPersona.Id,
+                            TipoSangre = bloodTypes[i - 1]
+                        };
+                        await _service.Crear(paciente);
+                    }
+                }
+                return Ok("10 Registros de Pacientes Insertados Exitosamente!");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Fallo al insertar los 10 registros mock: {ex.Message}");
             }
         }
     }

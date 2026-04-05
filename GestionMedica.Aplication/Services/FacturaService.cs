@@ -21,6 +21,24 @@ namespace GestionMedica.Aplication.Services
         public async Task<List<Factura>> ObtenerTodos() => await _repo.ObtenerTodosAsync();
         public async Task<Factura?> ObtenerPorId(int id) => await _repo.ObtenerPorIdAsync(id);
 
+        public async Task<object> ObtenerResumenMensual(int year)
+        {
+            var todas = await _repo.ObtenerTodosAsync();
+            var filtradas = todas.Where(f => f.FechaEmision.Year == year && f.Estado == "Pagada").ToList();
+            
+            var resumen = filtradas
+                .GroupBy(f => f.FechaEmision.Month)
+                .Select(g => new {
+                    Mes = g.Key,
+                    TotalIngresos = g.Sum(f => f.MontoTotal),
+                    CantidadFacturas = g.Count()
+                })
+                .OrderBy(r => r.Mes)
+                .ToList();
+                
+            return resumen;
+        }
+
         public async Task Crear(FacturaDTO dto)
         {
             if (dto.ConsultaId <= 0) throw new Exception("ConsultaId inválido.");
