@@ -18,7 +18,17 @@ public class PacienteDTO
 
     [MaxLength(1000)]
     public string? Antecedentes { get; set; }
-    
-    // Virtual Persona properties for easier registration
+
+    [MaxLength(100)]
+    public string? ContactoEmergenciaNombre { get; set; }
+
+    [MaxLength(20)]
+    public string? ContactoEmergenciaTelefono { get; set; }
+
+    [MaxLength(200)]
+    public string? HabitosToxicos { get; set; }
+
+    public DateTime FechaRegistro { get; set; } = DateTime.Now;
+
     public PersonaDTO? Persona { get; set; }
 }

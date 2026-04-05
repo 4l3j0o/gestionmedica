@@ -34,10 +34,16 @@ namespace GestionMedica.Aplication.Services
                 Nombre = dto.Nombre,
                 Apellido = dto.Apellido,
                 Ci = dto.Ci,
-                Direccion = "",
-                Telefono = "",
-                LugarNacimiento = "",
-                FechaNac = DateOnly.FromDateTime(DateTime.Now)
+                Direccion = dto.Direccion,
+                Telefono = dto.Telefono,
+                LugarNacimiento = dto.LugarNacimiento,
+                FechaNac = dto.FechaNac,
+                Email = dto.Email,
+                Genero = dto.Genero,
+                Ocupacion = dto.Ocupacion,
+                EstadoCivil = dto.EstadoCivil,
+                NivelEducativo = dto.NivelEducativo,
+                Religion = dto.Religion
             };
             await _repo.CrearAsync(persona);
         }
@@ -50,6 +56,16 @@ namespace GestionMedica.Aplication.Services
                 persona.Nombre = dto.Nombre;
                 persona.Apellido = dto.Apellido;
                 persona.Ci = dto.Ci;
+                persona.Direccion = dto.Direccion;
+                persona.Telefono = dto.Telefono;
+                persona.LugarNacimiento = dto.LugarNacimiento;
+                persona.FechaNac = dto.FechaNac;
+                persona.Email = dto.Email;
+                persona.Genero = dto.Genero;
+                persona.Ocupacion = dto.Ocupacion;
+                persona.EstadoCivil = dto.EstadoCivil;
+                persona.NivelEducativo = dto.NivelEducativo;
+                persona.Religion = dto.Religion;
                 await _repo.ActualizarAsync(persona);
             }
             else

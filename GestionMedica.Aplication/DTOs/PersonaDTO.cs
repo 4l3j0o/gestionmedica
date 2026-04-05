@@ -33,4 +33,11 @@ public class PersonaDTO
     [Required]
     [MaxLength(100)]
     public string LugarNacimiento { get; set; } = string.Empty;
+
+    public string? Email { get; set; }
+    public string? Genero { get; set; }
+    public string? Ocupacion { get; set; }
+    public string? EstadoCivil { get; set; }
+    public string? NivelEducativo { get; set; }
+    public string? Religion { get; set; }
 }

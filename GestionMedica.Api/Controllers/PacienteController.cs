@@ -25,6 +25,13 @@ namespace GestionMedica.Api.Controllers
             return Ok(result);
         }
 
+        [HttpGet("medico/{medicoId}")]
+        public async Task<IActionResult> ObtenerPorMedico(int medicoId)
+        {
+            var result = await _service.ObtenerPorMedico(medicoId);
+            return Ok(result);
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> ObtenerPorId(int id)
         {
