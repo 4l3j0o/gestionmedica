@@ -22,4 +22,6 @@ public class UsuarioDTO
     [Required]
     [MaxLength(50)]
     public string Password { get; set; } = string.Empty;
+
+    public bool AccesoFinanzas { get; set; } = false;
 }

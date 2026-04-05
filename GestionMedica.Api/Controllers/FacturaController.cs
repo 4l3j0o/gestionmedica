@@ -18,9 +18,20 @@ namespace GestionMedica.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ObtenerTodos()
+        public async Task<IActionResult> ObtenerTodos([FromQuery] string? fecha = null, [FromQuery] string? estado = null)
         {
             var result = await _service.ObtenerTodos();
+            
+            if (!string.IsNullOrEmpty(fecha) && DateTime.TryParse(fecha, out var dFecha))
+            {
+                result = result.Where(f => f.FechaEmision.Date == dFecha.Date).ToList();
+            }
+            
+            if (!string.IsNullOrEmpty(estado))
+            {
+                result = result.Where(f => f.Estado.Equals(estado, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
+            
             return Ok(result);
         }
 

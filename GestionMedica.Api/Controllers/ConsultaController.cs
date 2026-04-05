@@ -20,9 +20,40 @@ namespace GestionMedica.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ObtenerTodos()
+        public async Task<IActionResult> ObtenerTodos(
+            [FromQuery] string? fecha = null, 
+            [FromQuery] string? estado = null, 
+            [FromQuery] int? pacienteId = null,
+            [FromQuery] int? limit = null,
+            [FromQuery] string? sort = null)
         {
             var result = await _service.ObtenerTodos();
+            
+            if (pacienteId.HasValue)
+            {
+                result = result.Where(c => c.PacienteId == pacienteId.Value).ToList();
+            }
+
+            if (!string.IsNullOrEmpty(fecha) && DateTime.TryParse(fecha, out var dFecha))
+            {
+                result = result.Where(c => c.FechaHora.Date == dFecha.Date).ToList();
+            }
+            
+            if (!string.IsNullOrEmpty(estado))
+            {
+                result = result.Where(c => c.Estado.Equals(estado, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
+
+            if (sort == "-fecha")
+            {
+                result = result.OrderByDescending(c => c.FechaHora).ToList();
+            }
+
+            if (limit.HasValue)
+            {
+                result = result.Take(limit.Value).ToList();
+            }
+            
             return Ok(result);
         }
 

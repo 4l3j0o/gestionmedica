@@ -30,7 +30,8 @@ namespace GestionMedica.Aplication.Services
                 Email = dto.Email,
                 Username = dto.Username,
                 Password = dto.Password,
-                Activo = true
+                Activo = true,
+                AccesoFinanzas = dto.AccesoFinanzas
             };
             await _repo.CrearAsync(entity);
         }
@@ -45,6 +46,7 @@ namespace GestionMedica.Aplication.Services
                 entity.Email = dto.Email;
                 if (!string.IsNullOrEmpty(dto.Username)) entity.Username = dto.Username;
                 if (!string.IsNullOrEmpty(dto.Password)) entity.Password = dto.Password;
+                entity.AccesoFinanzas = dto.AccesoFinanzas;
                 await _repo.ActualizarAsync(entity);
             }
             else throw new Exception("Registro no encontrado");

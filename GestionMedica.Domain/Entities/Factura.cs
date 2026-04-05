@@ -30,6 +30,14 @@ public class Factura
 
     [Required]
     [Column(TypeName = "decimal(10,2)")]
+    public decimal MontoSubtotal { get; set; }
+
+    [Required]
+    [Column(TypeName = "decimal(10,2)")]
+    public decimal MontoDescuento { get; set; }
+
+    [Required]
+    [Column(TypeName = "decimal(10,2)")]
     public decimal MontoTotal { get; set; }
 
     [Required]

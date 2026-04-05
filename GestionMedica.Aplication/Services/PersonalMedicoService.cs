@@ -27,7 +27,9 @@ namespace GestionMedica.Aplication.Services
             var entity = new PersonalMedico
             {
                 PersonaId = dto.PersonaId,
-                AniosExperiencia = dto.AniosExperiencia
+                AniosExperiencia = dto.AniosExperiencia,
+                Horario = dto.Horario,
+                NumeroLicencia = dto.NumeroLicencia
             };
             await _repo.CrearAsync(entity);
         }
@@ -41,6 +43,8 @@ namespace GestionMedica.Aplication.Services
                 if (dto.AniosExperiencia < 0) throw new Exception("Años de experiencia no puede ser negativo.");
                 entity.PersonaId = dto.PersonaId;
                 entity.AniosExperiencia = dto.AniosExperiencia;
+                entity.Horario = dto.Horario;
+                entity.NumeroLicencia = dto.NumeroLicencia;
                 await _repo.ActualizarAsync(entity);
             }
             else throw new Exception("Registro no encontrado");

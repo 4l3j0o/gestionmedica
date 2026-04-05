@@ -26,6 +26,7 @@ import FacturacionNueva from '@/pages/facturacion/FacturacionNueva';
 import GestionUsuarios from '@/pages/config/GestionUsuarios';
 import GestionEspecialidades from '@/pages/config/GestionEspecialidades';
 import GestionMedico from '@/pages/config/GestionMedico';
+import ReportesFinancieros from '@/pages/dashboard/ReportesFinancieros';
 
 const AppRouter = () => {
   return (
@@ -60,6 +61,11 @@ const AppRouter = () => {
 
           {/* Facturacion Module */}
           <Route path="/facturacion/nueva" element={<FacturacionNueva />} />
+
+          {/* Reportes Module (Conditional) */}
+          <Route element={<RolRoute roles={['Director', 'Encargado']} module="reportes" />}>
+            <Route path="/reportes/financieros" element={<ReportesFinancieros />} />
+          </Route>
 
           {/* Config Module (Admin Only) */}
           <Route element={<RolRoute roles={['Director', 'Encargado']} />}>

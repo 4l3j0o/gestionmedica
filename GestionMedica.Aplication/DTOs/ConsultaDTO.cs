@@ -25,4 +25,14 @@ public class ConsultaDTO
 
     [Required]
     public decimal Precio { get; set; }
+
+    public string? Subjetivo { get; set; }
+    public string? Objetivo { get; set; }
+    public string? Analisis { get; set; }
+    public string? Plan { get; set; }
+    
+    public string? EspecialidadDerivacion { get; set; }
+    public string? MotivoDerivacion { get; set; }
+    
+    public string? Imagenes { get; set; } // JSON string array
 }

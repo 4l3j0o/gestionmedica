@@ -17,14 +17,16 @@ namespace GestionMedica.Aplication.Services
         private readonly IPersonaRepository _personaRepo;
         private readonly IRolRepository _rolRepo;
         private readonly IUsuarioRolRepository _usuarioRolRepo;
+        private readonly IPersonalMedicoRepository _personalMedicoRepo;
         private readonly IConfiguration _config;
 
-        public AuthService(IUsuarioRepository usuarioRepo, IPersonaRepository personaRepo, IRolRepository rolRepo, IUsuarioRolRepository usuarioRolRepo, IConfiguration config)
+        public AuthService(IUsuarioRepository usuarioRepo, IPersonaRepository personaRepo, IRolRepository rolRepo, IUsuarioRolRepository usuarioRolRepo, IPersonalMedicoRepository personalMedicoRepo, IConfiguration config)
         {
             _usuarioRepo = usuarioRepo;
             _personaRepo = personaRepo;
             _rolRepo = rolRepo;
             _usuarioRolRepo = usuarioRolRepo;
+            _personalMedicoRepo = personalMedicoRepo;
             _config = config;
         }
 
@@ -65,7 +67,10 @@ namespace GestionMedica.Aplication.Services
                 Username = usuario.Username,
                 Nombre = nombreCompleto,
                 UsuarioId = usuario.Id,
-                Rol = rolPrincipal
+                Rol = rolPrincipal,
+                AccesoFinanzas = usuario.AccesoFinanzas,
+                MedicoId = (await _personalMedicoRepo.ObtenerTodosAsync())
+                    .FirstOrDefault(pm => pm.PersonaId == usuario.PersonaId)?.Id
             };
         }
 

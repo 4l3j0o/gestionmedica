@@ -2,7 +2,7 @@ import api from './api';
 
 export const agendaService = {
   async getAll(params = {}) {
-    // GET /api/Consulta with filters (fecha, medicoId, estado, pacienteId)
+    // GET /api/Consulta with filters (fecha, estado, pacienteId, limit, sort)
     const { data } = await api.get('/api/Consulta', { params });
     return data;
   },
@@ -20,7 +20,6 @@ export const agendaService = {
 
   async create(appointmentData) {
     // Step 10: POST /api/Consulta
-    // Standard appointment creation
     const { data } = await api.post('/api/Consulta', appointmentData);
     return data;
   },
@@ -37,15 +36,20 @@ export const agendaService = {
   },
 
   async getWhatsAppAlerts() {
-    // Step 6.4: Simulating whatsapp alerts retrieval
-    // Note: This endpoint might not exist, mapping to Notification
-    const { data } = await api.get('/api/Notification/whatsapp');
+    // Step 6.4: Retrieving pending mockup alerts
+    const { data } = await api.get('/api/Notification/pendientes');
     return data;
   },
 
-  async simulateWhatsAppCancellation(pacienteId, motivo) {
+  async markAlertAsAtended(id) {
+    // PUT /api/Notification/{id}/atendida
+    const { data } = await api.put(`/api/Notification/${id}/atendida`);
+    return data;
+  },
+
+  async simulateWhatsAppAlert(telefono, mensaje) {
     // Step 6.4: POST /api/Notification/whatsapp
-    const { data } = await api.post('/api/Notification/whatsapp', { pacienteId, motivo });
+    const { data } = await api.post('/api/Notification/whatsapp', { telefono, mensaje });
     return data;
   }
 };

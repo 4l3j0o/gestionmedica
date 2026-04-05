@@ -11,4 +11,9 @@ public class PersonalMedicoDTO
 
     [Required]
     public int AniosExperiencia { get; set; }
+
+    [MaxLength(50)]
+    public string? NumeroLicencia { get; set; }
+
+    public string? Horario { get; set; }
 }

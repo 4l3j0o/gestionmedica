@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using GestionMedica.Aplication.DTOs;
 using GestionMedica.Domain.Entities;
@@ -44,9 +45,7 @@ namespace GestionMedica.Aplication.Services
             if (dto.ConsultaId <= 0) throw new Exception("ConsultaId inválido.");
             if (dto.UsuarioId <= 0) throw new Exception("UsuarioId inválido.");
             if (dto.MetodoPagoId <= 0) throw new Exception("MetodoPagoId inválido.");
-            if (dto.MontoTotal <= 0) throw new Exception("El monto total debe ser mayor a cero.");
             
-            // Relación 1:1, asegurarnos que la consulta exista:
             var consulta = await _consultaRepo.ObtenerPorIdAsync(dto.ConsultaId);
             if (consulta == null) throw new Exception("La consulta asociada no existe.");
             
@@ -57,6 +56,8 @@ namespace GestionMedica.Aplication.Services
                 MetodoPagoId = dto.MetodoPagoId,
                 RazonSocial = dto.RazonSocial,
                 NitCi = dto.NitCi,
+                MontoSubtotal = dto.MontoSubtotal,
+                MontoDescuento = dto.MontoDescuento,
                 MontoTotal = dto.MontoTotal,
                 FechaEmision = dto.FechaEmision,
                 NroFactura = dto.NroFactura,
@@ -70,16 +71,13 @@ namespace GestionMedica.Aplication.Services
             var entity = await _repo.ObtenerPorIdAsync(id);
             if (entity != null)
             {
-                if (dto.ConsultaId <= 0) throw new Exception("ConsultaId inválido.");
-                if (dto.UsuarioId <= 0) throw new Exception("UsuarioId inválido.");
-                if (dto.MetodoPagoId <= 0) throw new Exception("MetodoPagoId inválido.");
-                if (dto.MontoTotal <= 0) throw new Exception("El monto total debe ser mayor a cero.");
-
                 entity.ConsultaId = dto.ConsultaId;
                 entity.UsuarioId = dto.UsuarioId;
                 entity.MetodoPagoId = dto.MetodoPagoId;
                 entity.RazonSocial = dto.RazonSocial;
                 entity.NitCi = dto.NitCi;
+                entity.MontoSubtotal = dto.MontoSubtotal;
+                entity.MontoDescuento = dto.MontoDescuento;
                 entity.MontoTotal = dto.MontoTotal;
                 entity.FechaEmision = dto.FechaEmision;
                 entity.NroFactura = dto.NroFactura;
@@ -91,5 +89,16 @@ namespace GestionMedica.Aplication.Services
         }
 
         public async Task Eliminar(int id) => await _repo.EliminarAsync(id);
+
+        public async Task AplicarDescuento(int id, decimal montoDescuento)
+        {
+             var entity = await _repo.ObtenerPorIdAsync(id);
+             if (entity != null)
+             {
+                 entity.MontoDescuento = montoDescuento;
+                 entity.MontoTotal = entity.MontoSubtotal - montoDescuento;
+                 await _repo.ActualizarAsync(entity);
+             }
+        }
     }
 }

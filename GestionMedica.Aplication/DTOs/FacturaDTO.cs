@@ -25,6 +25,12 @@ public class FacturaDTO
     public string NitCi { get; set; } = string.Empty;
 
     [Required]
+    public decimal MontoSubtotal { get; set; }
+
+    [Required]
+    public decimal MontoDescuento { get; set; }
+
+    [Required]
     public decimal MontoTotal { get; set; }
 
     [Required]
@@ -36,5 +42,5 @@ public class FacturaDTO
 
     [Required]
     [MaxLength(20)]
-    public string Estado { get; set; } = string.Empty;
+    public string Estado { get; set; } = "Pagada";
 }

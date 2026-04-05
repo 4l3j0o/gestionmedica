@@ -10,10 +10,12 @@ namespace GestionMedica.Aplication.Services
     public class PacienteService
     {
         private readonly IPacienteRepository _repo;
+        private readonly IPersonaRepository _personaRepo;
 
-        public PacienteService(IPacienteRepository repo)
+        public PacienteService(IPacienteRepository repo, IPersonaRepository personaRepo)
         {
             _repo = repo;
+            _personaRepo = personaRepo;
         }
 
         public async Task<List<Paciente>> ObtenerTodos() => await _repo.ObtenerTodosAsync();
@@ -21,12 +23,29 @@ namespace GestionMedica.Aplication.Services
 
         public async Task Crear(PacienteDTO dto)
         {
-            if (dto.PersonaId <= 0) throw new Exception("PersonaId inválido.");
-            
+            // Handle Unified Case: create Persona first if it's provided in the DTO
+            if (dto.Persona != null && dto.PersonaId == 0)
+            {
+                var persona = new Persona
+                {
+                    Nombre = dto.Persona.Nombre,
+                    Apellido = dto.Persona.Apellido,
+                    Ci = dto.Persona.Ci,
+                    FechaNac = dto.Persona.FechaNac,
+                    Direccion = dto.Persona.Direccion,
+                    Telefono = dto.Persona.Telefono,
+                    LugarNacimiento = dto.Persona.LugarNacimiento
+                };
+                await _personaRepo.CrearAsync(persona);
+                dto.PersonaId = persona.Id;
+            }
+
             var entity = new Paciente
             {
                 PersonaId = dto.PersonaId,
-                TipoSangre = dto.TipoSangre
+                TipoSangre = dto.TipoSangre,
+                Alergias = dto.Alergias,
+                Antecedentes = dto.Antecedentes
             };
             await _repo.CrearAsync(entity);
         }
@@ -36,12 +55,13 @@ namespace GestionMedica.Aplication.Services
             var entity = await _repo.ObtenerPorIdAsync(id);
             if (entity != null)
             {
-                if (dto.PersonaId <= 0) throw new Exception("PersonaId inválido.");
                 entity.PersonaId = dto.PersonaId;
                 entity.TipoSangre = dto.TipoSangre;
+                entity.Alergias = dto.Alergias;
+                entity.Antecedentes = dto.Antecedentes;
                 await _repo.ActualizarAsync(entity);
             }
-            else throw new Exception("Registro no encontrado");
+            else throw new Exception("Paciente no encontrado");
         }
 
         public async Task Eliminar(int id) => await _repo.EliminarAsync(id);

@@ -30,6 +30,7 @@ const Sidebar = () => {
     { name: 'Consulta', path: '/consulta', icon: BeakerIcon, module: 'consulta' },
     { name: 'Farmacia', path: '/farmacia', icon: BriefcaseIcon, module: 'farmacia' },
     { name: 'Facturación', path: '/facturacion/nueva', icon: CreditCardIcon, module: 'facturacion' },
+    { name: 'Reportes', path: '/reportes/financieros', icon: ChartBarIcon, module: 'reportes' },
     { name: 'Gestión Usuarios', path: '/config/usuarios', icon: ShieldCheckIcon, module: 'config' },
     { name: 'Especialidades', path: '/config/especialidades', icon: AcademicCapIcon, module: 'config' },
     { name: 'Staff Médico', path: '/config/medicos', icon: BuildingOfficeIcon, module: 'config' },

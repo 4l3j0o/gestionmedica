@@ -9,4 +9,13 @@ public class EspecialidadDTO
     [Required]
     [MaxLength(50)]
     public string Nombre { get; set; } = string.Empty;
+
+    [MaxLength(255)]
+    public string? Descripcion { get; set; }
+
+    [Required]
+    public decimal TarifaBase { get; set; }
+
+    [Required]
+    public int DuracionCita { get; set; } = 15;
 }

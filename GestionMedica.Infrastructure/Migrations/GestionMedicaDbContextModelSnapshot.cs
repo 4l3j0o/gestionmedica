@@ -69,6 +69,12 @@ namespace GestionMedica.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Analisis")
+                        .HasColumnType("text");
+
+                    b.Property<string>("EspecialidadDerivacion")
+                        .HasColumnType("text");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -77,14 +83,29 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.Property<DateTime>("FechaHora")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Imagenes")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("MotivoDerivacion")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Objetivo")
+                        .HasColumnType("text");
+
                     b.Property<int>("PacienteId")
                         .HasColumnType("integer");
 
                     b.Property<int>("PersonalMedicoId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Plan")
+                        .HasColumnType("text");
+
                     b.Property<decimal>("Precio")
                         .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Subjetivo")
+                        .HasColumnType("text");
 
                     b.Property<int>("UsuarioId")
                         .HasColumnType("integer");
@@ -214,10 +235,20 @@ namespace GestionMedica.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int>("DuracionCita")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<decimal>("TarifaBase")
+                        .HasColumnType("numeric");
 
                     b.HasKey("Id");
 
@@ -245,6 +276,12 @@ namespace GestionMedica.Infrastructure.Migrations
 
                     b.Property<int>("MetodoPagoId")
                         .HasColumnType("integer");
+
+                    b.Property<decimal>("MontoDescuento")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("MontoSubtotal")
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<decimal>("MontoTotal")
                         .HasColumnType("decimal(10,2)");
@@ -437,6 +474,14 @@ namespace GestionMedica.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Alergias")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Antecedentes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
                     b.Property<int>("PersonaId")
                         .HasColumnType("integer");
 
@@ -512,6 +557,13 @@ namespace GestionMedica.Infrastructure.Migrations
 
                     b.Property<int>("AniosExperiencia")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Horario")
+                        .HasColumnType("text");
+
+                    b.Property<string>("NumeroLicencia")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<int>("PersonaId")
                         .HasColumnType("integer");
@@ -631,6 +683,9 @@ namespace GestionMedica.Infrastructure.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AccesoFinanzas")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("Activo")
                         .HasColumnType("boolean");

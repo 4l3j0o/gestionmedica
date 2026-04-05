@@ -24,6 +24,7 @@ public class Usuario
     public required string Password { get; set; }
 
     public bool Activo { get; set; } = true;
+    public bool AccesoFinanzas { get; set; } = false;
 
     [Required]
     [MaxLength(70)]

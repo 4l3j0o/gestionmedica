@@ -18,6 +18,12 @@ public class Paciente
     [MaxLength(5)]
     public required string TipoSangre { get; set; }
 
+    [MaxLength(500)]
+    public string? Alergias { get; set; }
+
+    [MaxLength(1000)]
+    public string? Antecedentes { get; set; }
+
     [ForeignKey(nameof(PersonaId))]
     public Persona? Persona { get; set; }
 

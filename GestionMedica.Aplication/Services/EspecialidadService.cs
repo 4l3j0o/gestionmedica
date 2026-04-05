@@ -23,7 +23,10 @@ namespace GestionMedica.Aplication.Services
         {
             var entity = new Especialidad
             {
-                Nombre = dto.Nombre
+                Nombre = dto.Nombre,
+                Descripcion = dto.Descripcion,
+                TarifaBase = dto.TarifaBase,
+                DuracionCita = dto.DuracionCita
             };
             await _repo.CrearAsync(entity);
         }
@@ -34,6 +37,9 @@ namespace GestionMedica.Aplication.Services
             if (entity != null)
             {
                 entity.Nombre = dto.Nombre;
+                entity.Descripcion = dto.Descripcion;
+                entity.TarifaBase = dto.TarifaBase;
+                entity.DuracionCita = dto.DuracionCita;
                 await _repo.ActualizarAsync(entity);
             }
             else throw new Exception("Registro no encontrado");

@@ -11,7 +11,13 @@ export const authService = {
     });
     // data = { token, rol, nombre }
     localStorage.setItem(TOKEN_KEY, data.token);
-    localStorage.setItem(USER_KEY, JSON.stringify({ nombre: data.nombre, rol: data.rol }));
+    localStorage.setItem(USER_KEY, JSON.stringify({ 
+      nombre: data.nombre, 
+      rol: data.rol, 
+      id: data.usuarioId,
+      medicoId: data.medicoId,
+      accesoFinanzas: data.accesoFinanzas 
+    }));
     return data;
   },
 

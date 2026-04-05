@@ -29,6 +29,17 @@ public class Consulta
     [Column(TypeName = "decimal(10,2)")]
     public decimal Precio { get; set; }
 
+    public string? Subjetivo { get; set; }
+    public string? Objetivo { get; set; }
+    public string? Analisis { get; set; }
+    public string? Plan { get; set; }
+    
+    public string? EspecialidadDerivacion { get; set; }
+    public string? MotivoDerivacion { get; set; }
+    
+    [Column(TypeName = "jsonb")] // Assuming PostgreSQL as per previous logs
+    public string? Imagenes { get; set; } // JSON array of strings
+
     [ForeignKey(nameof(PacienteId))]
     public Paciente? Paciente { get; set; }
 
