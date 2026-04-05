@@ -1,11 +1,25 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+
 namespace GestionMedica.Domain.Entities;
 
+[Index(nameof(PersonaId), IsUnique = true)]
 public class Paciente
 {
+    [Key]
     public int Id { get; set; }
+
+    [Required]
     public int PersonaId { get; set; }
+
+    [Required]
+    [MaxLength(5)]
     public required string TipoSangre { get; set; }
 
-    public Persona Persona { get; set; } = null!;
+    [ForeignKey(nameof(PersonaId))]
+    public Persona? Persona { get; set; }
+
     public ICollection<Consulta> Consultas { get; set; } = new List<Consulta>();
 }
